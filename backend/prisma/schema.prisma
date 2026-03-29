@@ -20,7 +20,9 @@ model Patient {
   id          String   @id @default(uuid())
   name        String
   age         Int
+  gender      String?  // Added for completeness as seen in UI (45/M)
   contact     String
+  address     String?  // Added as requested (addrhs)
   medicalHist Json?    // Using JSONB support in postgres for flexible history
 
   createdAt   DateTime @default(now())
@@ -56,7 +58,11 @@ model Appointment {
 model Prescription {
   id          String   @id @default(uuid())
   patientId   String
+  diagnosis   String?
   medicines   Json     // Storing list/dosage of medicines flexibly
+  pathya      String?
+  apathya     String?
+  notes       String?
   createdAt   DateTime @default(now())
 
   patient     Patient  @relation(fields: [patientId], references: [id], onDelete: Cascade)

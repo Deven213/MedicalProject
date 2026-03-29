@@ -8,6 +8,7 @@ import DiseaseManager from './pages/DiseaseManager';
 import Billing from './pages/Billing';
 import Inventory from './pages/Inventory';
 import FollowUp from './pages/FollowUp';
+import PatientHistory from './pages/PatientHistory';
 
 function App() {
   return (
@@ -23,6 +24,7 @@ function App() {
           <Route path="/billing" element={<Billing />} />
           <Route path="/inventory" element={<Inventory />} />
           <Route path="/follow-ups" element={<FollowUp />} />
+          <Route path="/patients/:id/history" element={<PatientHistory />} />
         </Routes>
       </Layout>
     </Router>

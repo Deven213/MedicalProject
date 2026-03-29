@@ -410,3 +410,80 @@ h1, h2, h3, h4, h5, h6 {
   color: var(--text-muted);
   margin-top: 4px;
 }
+
+/* Loader Styles */
+.loader-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 200px;
+  gap: 16px;
+  color: var(--primary);
+  animation: fadeIn 0.4s ease-out;
+}
+
+.loader-icon {
+  animation: spin 1.2s linear infinite;
+  filter: drop-shadow(0 0 8px rgba(16, 185, 129, 0.2));
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Print Styles */
+@media print {
+  @page {
+    size: A4;
+    margin: 0;
+  }
+  
+  body {
+    background: white !important;
+    margin: 0;
+    padding: 0;
+  }
+
+  .sidebar, 
+  .top-header, 
+  .page-header, 
+  .animate-fade-in > div:first-child, /* Left panel builder */
+  .btn, 
+  .no-print,
+  .glass-panel:not(#prescription-preview),
+  button {
+    display: none !important;
+  }
+
+  #prescription-preview {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 210mm; /* A4 Width */
+    min-height: 297mm; /* A4 Height */
+    margin: 0 !important;
+    padding: 20mm !important; /* Standard margins */
+    box-shadow: none !important;
+    border: none !important;
+    visibility: visible !important;
+    overflow: visible !important;
+    background: white !important;
+  }
+
+  .main-content {
+    padding: 0 !important;
+    margin: 0 !important;
+    overflow: visible !important;
+  }
+
+  .main-wrapper {
+    overflow: visible !important;
+  }
+}

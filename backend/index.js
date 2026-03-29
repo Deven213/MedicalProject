@@ -39,7 +39,7 @@ app.get('/api/patients', async (req, res) => {
 // 2. Add a New Patient
 app.post('/api/patients', async (req, res) => {
   try {
-    const { name, age, contact, medicalHist } = req.body;
+    const { name, age, contact, address, gender, medicalHist } = req.body;
     
     // Basic validation
     if (!name || !age || !contact) {
@@ -51,6 +51,8 @@ app.post('/api/patients', async (req, res) => {
         name,
         age: parseInt(age),
         contact,
+        address, // New field Added
+        gender,  // New field Added
         medicalHist: medicalHist || {}, // Flexible JSON data
       },
     });
@@ -62,7 +64,63 @@ app.post('/api/patients', async (req, res) => {
   }
 });
 
-// 3. Get all Inventory (Medicines)
+// 2.1 Fetch a single patient by name (helper for autofill)
+app.get('/api/patients/search', async (req, res) => {
+  try {
+    const { q } = req.query;
+    const patients = await prisma.patient.findMany({
+      where: {
+        name: { contains: q, mode: 'insensitive' }
+      },
+      take: 5
+    });
+    res.json(patients);
+  } catch (err) {
+    res.status(500).json({ error: "Search failed" });
+  }
+});
+
+// 3.0 Add Prescription
+app.post('/api/prescriptions', async (req, res) => {
+    try {
+        const { patientId, diagnosis, medicines, pathya, apathya, notes } = req.body;
+        
+        if (!patientId || !medicines) {
+            return res.status(400).json({ error: "Patient and medicines are required" });
+        }
+
+        const newPrescription = await prisma.prescription.create({
+            data: {
+                patientId,
+                diagnosis,
+                medicines, // JSON
+                pathya,
+                apathya,
+                notes
+            }
+        });
+
+        res.status(201).json(newPrescription);
+    } catch (err) {
+        console.error("Error creating prescription:", err);
+        res.status(500).json({ error: "Failed to create prescription" });
+    }
+});
+
+// 3.1 Get all Prescriptions
+app.get('/api/prescriptions', async (req, res) => {
+  try {
+      const prescriptions = await prisma.prescription.findMany({
+          orderBy: { createdAt: 'desc' },
+          include: { patient: true }
+      });
+      res.json(prescriptions);
+  } catch (err) {
+      res.status(500).json({ error: "Failed to fetch prescriptions" });
+  }
+});
+
+// 4. Get all Inventory (Medicines)
 app.get('/api/inventory', async (req, res) => {
   try {
     const inventory = await prisma.inventory.findMany({
@@ -72,6 +130,22 @@ app.get('/api/inventory', async (req, res) => {
   } catch (err) {
     console.error("Error fetching inventory:", err);
     res.status(500).json({ error: "Failed to fetch inventory" });
+  }
+});
+
+// 4.1 Search Inventory (Medicines) for Autocomplete
+app.get('/api/inventory/search', async (req, res) => {
+  try {
+    const { q } = req.query;
+    const medicines = await prisma.inventory.findMany({
+      where: {
+        medicineName: { contains: q, mode: 'insensitive' }
+      },
+      take: 10
+    });
+    res.json(medicines);
+  } catch (err) {
+    res.status(500).json({ error: "Medicine search failed" });
   }
 });
 
